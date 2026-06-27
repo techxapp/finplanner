@@ -1,5 +1,29 @@
 var locale = "en-US";
 
+function updateEmiBar(principal, interest) {
+    var total = principal + interest;
+    var pPct = total > 0 ? (principal / total * 100).toFixed(2) : 50;
+    var iPct = total > 0 ? (interest  / total * 100).toFixed(2) : 50;
+    $('#emi_bar_principal').css('width', pPct + '%');
+    $('#emi_bar_interest').css('width', iPct + '%');
+    $('#emi_bar_tooltip').html(
+        'Principal: ' + parseInt(principal).toLocaleString(locale) +
+        ' &nbsp;|&nbsp; Interest: ' + parseInt(interest).toLocaleString(locale)
+    );
+}
+
+function updateSipBar(invested, gain) {
+    var total = invested + gain;
+    var iPct = total > 0 ? (invested / total * 100).toFixed(2) : 50;
+    var gPct = total > 0 ? (gain     / total * 100).toFixed(2) : 50;
+    $('#sip_bar_principal').css('width', iPct + '%');
+    $('#sip_bar_returns').css('width', gPct + '%');
+    $('#sip_bar_tooltip').html(
+        'Invested: ' + parseInt(invested).toLocaleString(locale) +
+        ' &nbsp;|&nbsp; Gain: ' + parseInt(gain).toLocaleString(locale)
+    );
+}
+
 const ctx2 = document.getElementById('emi_chart');
 const chart_emi = new Chart(ctx2, {
     type: 'doughnut',
@@ -174,6 +198,7 @@ function emi_calculator(){
     $('#value_interest_amt').html(parseInt(Math.round(interest * 100) / 100).toLocaleString(locale));
     chart_emi.data.datasets[0].data = [p, interest];
     chart_emi.update();
+    updateEmiBar(p, interest);
     $('#section_emi_var').removeClass("lg:blur-sm");
     getAmortisationValues();
 }
@@ -195,6 +220,7 @@ function sip_return_calculator(){
     $('#value_sip_return').html(parseInt(value_sip_return).toLocaleString(locale));
     chart_sip.data.datasets[0].data = [p, value_sip_return];
     chart_sip.update();
+    updateSipBar(p, value_sip_return);
 }
 
 function sip_calculator(){
@@ -225,6 +251,7 @@ function sip_calculator(){
     $('#value_sip_return').html(parseInt(value_sip_return).toLocaleString(locale));
     chart_sip.data.datasets[0].data = [p, value_sip_return];
     chart_sip.update();
+    updateSipBar(p, value_sip_return);
 }
 
 function lumpsum_return_calculator(){
@@ -242,6 +269,7 @@ function lumpsum_return_calculator(){
     value_sip_return = parseInt(Math.round(value_sip_return * 10) / 10);
     chart_sip.data.datasets[0].data = [p, value_sip_return];
     chart_sip.update();
+    updateSipBar(p, value_sip_return);
 }
 
 function lumpsum_calculator(){
@@ -268,6 +296,7 @@ function lumpsum_calculator(){
     
     chart_sip.data.datasets[0].data = [p, value_sip_return];
     chart_sip.update();
+    updateSipBar(p, value_sip_return);
 }
 
 function set_margin_sip_chart(className){
@@ -347,6 +376,7 @@ function toggle_number_system(){
     else{
         locale = "en-US";
     }
+    fpSetCookie('fp_locale', locale, 365);
     update_locale();
 }
 
@@ -488,8 +518,8 @@ function amort(balance, interestRate, terms)
         "<span class='font-bold'>Total paid: </span>" + parseInt(payment * terms).toLocaleString(locale) + "<br /><br />";
         
     //add header row for table to return string
-    result += "<table class='xxs:text-md sm:text-lg mt-10 border-spacing-2 border-solid border-4 table-auto'>" +
-        "<tr class='border-solid border-4'><th> Year </th><th>Balance</th>" + 
+    result += "<table class='amort-table xxs:text-sm sm:text-base mt-10 table-auto'>" +
+        "<tr><th> Year </th><th>Balance</th>" +
         "<th>Interest</th><th>Principal</th>";
     
     /**
@@ -501,62 +531,33 @@ function amort(balance, interestRate, terms)
         var annualPrincipal = 0;
         var annualInterest = 0;
 
-    for (var count = 0; count <= terms; ++count)
+    for (var count = 1; count <= terms; ++count)
     {
-        if(count != terms){
-            //calc the in-loop interest amount and display
-            interest = balance * monthlyRate ;
-            annualInterest += interest;
+        interest = balance * monthlyRate;
+        annualInterest += interest;
 
-            monthlyPrincipal = payment - interest;
-            annualPrincipal = annualPrincipal + monthlyPrincipal;
+        monthlyPrincipal = payment - interest;
+        annualPrincipal += monthlyPrincipal;
 
-            //update the balance for each loop iteration
-            balance = balance - monthlyPrincipal;	
-        } else {
-            //calc the in-loop interest amount and display
-            interest = balance * monthlyRate ;
-            annualInterest += interest;
+        balance = balance - monthlyPrincipal;
 
-            monthlyPrincipal = payment - interest;
-            annualPrincipal = annualPrincipal + monthlyPrincipal;
+        if (count % 12 == 0) {
 
-            //update the balance for each loop iteration
-            balance = balance - monthlyPrincipal;
-        }
+            result += "<tr align=center>";
 
-        if ((count % 12 == 0 && count !=0)) {
+            result += "<td class='lg:px-12 sm:px-8 xs:px-3 xxs:pl-2 xxxs:pl-2'>" + (count / 12) + "</td>";
 
-            //calc the in-loop monthly principal and display
-            // annualPrincipal = payment - interest;
+            result += "<td class='lg:px-12 sm:px-8 xs:px-4 xxs:px-4 xxxs:px-3'> " + Math.max(0, parseInt(balance)).toLocaleString(locale) + "</td>";
 
-            //start a new table row on each loop iteration
-            result += "<tr align=center class='ml-4 border-4'>";
-            
-            //display the month number in col 1 using the loop count variable
-            result += "<td class='lg:px-12 sm:px-8 xs:px-3 xxs:pl-2 xxxs:pl-2 py-4'>" + (count / 12) + "</td>";
-            
-            //code for displaying in loop balance
-            result += "<td class='lg:px-12 sm:px-8 xs:px-4 xxs:px-4 xxxs:px-3 py-4'> " + parseInt(balance).toLocaleString(locale) + "</td>";
-            
+            result += "<td class='lg:px-12 sm:px-8 xs:px-4 xxs:px-4 xxxs:px-3'> " + parseInt(annualInterest).toLocaleString(locale) + "</td>";
 
-            result += "<td class='lg:px-12 sm:px-8 xs:px-4 xxs:px-4 xxxs:px-3 py-4'> " + parseInt(annualInterest).toLocaleString(locale) + "</td>";
-            
+            result += "<td class='lg:px-12 sm:px-8 xs:px-4 xxs:px-4 xxxs:px-3'> " + parseInt(annualPrincipal).toLocaleString(locale) + "</td>";
 
-            result += "<td class='lg:px-12 sm:px-8 xs:px-4 xxs:px-4 xxxs:px-3 py-4'> " + parseInt(annualPrincipal).toLocaleString(locale) + "</td>";
-            
-            //end the table row on each iteration of the loop	
             result += "</tr>";
 
-
-            //in-loop interest amount holder
             annualInterest = 0;
-            
-            //in-loop monthly principal amount holder
             annualPrincipal = 0;
         }
-
-
     }
     
     //Final piece added to return string before returning it - closes the table
@@ -579,10 +580,34 @@ function validateInputs(value)
     }
 }
 
+// ── Theme management ─────────────────────────────────────────────
+function fpGetCookie(name) {
+    var m = document.cookie.match('(?:^|; )' + name + '=([^;]*)');
+    return m ? decodeURIComponent(m[1]) : null;
+}
+function fpSetCookie(name, value, days) {
+    var exp = new Date(Date.now() + days * 864e5).toUTCString();
+    document.cookie = name + '=' + encodeURIComponent(value) + '; expires=' + exp + '; path=/';
+}
+function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    var icon = document.querySelector('#theme-toggle i');
+    if (icon) {
+        icon.className = theme === 'light' ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+    }
+}
+$(document).on('click', '#theme-toggle', function () {
+    var current = document.documentElement.getAttribute('data-theme') || 'dark';
+    var next = current === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    fpSetCookie('fp_theme', next, 365);
+});
+
 $( document ).ready(function() {
-    locale = getLang();
+    locale = fpGetCookie('fp_locale') || getLang();
     console.log(locale);
     // country = getCountry();
+    applyTheme(fpGetCookie('fp_theme') || 'dark');
     emi_calculator();
     $('#section_emi_var').addClass("lg:blur-sm");
     sip_lumpsum_calculator();

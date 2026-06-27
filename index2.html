@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function(){var m=document.cookie.match(/(?:^|; )fp_theme=([^;]*)/);document.documentElement.setAttribute('data-theme',m?decodeURIComponent(m[1]):'dark');})();
+    </script>
+    <title>SIP and EMI Calculator | FinPlanner</title>
+    <meta name="description" content="This calculator helps plan SIP / Lumpsum investment to make home loan interest free">
+    <!-- <script src="https://cdn.tailwindcss.com"></script> -->
+    <link rel="stylesheet" href="dist/output.css">
+    <!-- <link rel="stylesheet" href="assets/css/style.css"> -->
+    <!-- <link rel="stylesheet" href="assets/css/fontawesome.min.css"> -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css"
+        integrity="sha512-MV7K8+y+gLIBoVD59lQIYicR65iaqukzvf/nwasF0nqhPay5w/9lJmVM2hMDcnK1OnMGCdVK+iQrJ7lzPJQd1w=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+
+        /* ── CTA button hover ── */
+        .button__gradient {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .button__gradient:hover {
+            transform: scale(1.04);
+            box-shadow: 0 0 32px rgba(152,64,248,0.55), 0 0 64px rgba(250,60,103,0.25);
+        }
+
+        /* ── Glass calculator cards ── */
+        .glass-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            width: 100%;
+        }
+        .glass-card:hover {
+            border-color: rgba(152,64,248,0.35);
+            box-shadow: 0 0 40px rgba(152,64,248,0.06);
+        }
+
+        /* ── Value input buttons ── */
+        .value-btn {
+            background: rgba(152,64,248,0.45) !important;
+            border: 1px solid rgba(152,64,248,0.75);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .value-btn:hover, .value-btn:focus {
+            background: rgba(152,64,248,0.62) !important;
+            border-color: rgba(152,64,248,1);
+            box-shadow: 0 0 16px rgba(152,64,248,0.55);
+            outline: none;
+        }
+
+        /* ── Result buttons ── */
+        .result-btn-negative {
+            background: rgba(190,18,60,0.55) !important;
+            border: 1px solid rgba(220,38,80,0.75);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .result-btn-negative:hover {
+            background: rgba(190,18,60,0.72) !important;
+            border-color: rgba(220,38,80,1);
+            box-shadow: 0 0 14px rgba(190,18,60,0.5);
+        }
+        .result-btn-positive {
+            background: rgba(21,128,61,0.55) !important;
+            border: 1px solid rgba(34,197,94,0.65);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .result-btn-positive:hover {
+            background: rgba(21,128,61,0.72) !important;
+            border-color: rgba(34,197,94,1);
+            box-shadow: 0 0 14px rgba(21,128,61,0.5);
+        }
+
+        /* ── Premium range sliders ── */
+        input[type='range'] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 4px !important;
+            border-radius: 4px;
+            background: linear-gradient(to right, #9840F8, #6B21A8) !important;
+            outline: none;
+            cursor: pointer;
+        }
+        input[type='range']::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(152,64,248,0.4), 0 0 12px rgba(152,64,248,0.55);
+            cursor: pointer;
+            transition: box-shadow 0.2s;
+        }
+        input[type='range']::-webkit-slider-thumb:hover {
+            box-shadow: 0 0 0 4px rgba(152,64,248,0.5), 0 0 18px rgba(152,64,248,0.8);
+        }
+        input[type='range']::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #fff;
+            border: none;
+            box-shadow: 0 0 0 3px rgba(152,64,248,0.4), 0 0 12px rgba(152,64,248,0.55);
+            cursor: pointer;
+        }
+
+        /* ── Premium amortisation table ── */
+        .amort-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .amort-table th {
+            background: rgba(152,64,248,0.22);
+            padding: 10px 20px;
+            text-align: center;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            font-size: 0.9rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .amort-table tr:nth-child(even) td {
+            background: rgba(255,255,255,0.025);
+        }
+        .amort-table tr:hover td {
+            background: rgba(152,64,248,0.07);
+            transition: background 0.15s;
+        }
+        .amort-table td {
+            padding: 6px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+
+        /* ── Footer social icon hover ── */
+        .fa-linkedin { transition: color 0.2s; }
+        .fa-linkedin:hover { color: #0077b5 !important; }
+        .fa-instagram { transition: color 0.2s; }
+        .fa-instagram:hover { color: #e1306c !important; }
+        .fa-facebook-f { transition: color 0.2s; }
+        .fa-facebook-f:hover { color: #1877f2 !important; }
+        .fa-twitter { transition: color 0.2s; }
+        .fa-twitter:hover { color: #1da1f2 !important; }
+
+        /* ── Theme transition ── */
+        body { transition: background-color 0.25s ease; }
+
+        /* ── Daylight theme overrides ── */
+        [data-theme="light"] body {
+            background: #f0f4f8;
+        }
+        [data-theme="light"] .text-white {
+            color: #1a2340 !important;
+        }
+        /* keep white text on coloured button backgrounds */
+        [data-theme="light"] .value-btn,
+        [data-theme="light"] .result-btn-negative,
+        [data-theme="light"] .result-btn-positive,
+        [data-theme="light"] .premium__div {
+            color: #fff !important;
+        }
+        [data-theme="light"] #theme-toggle {
+            color: #1a2340;
+            border-color: rgba(152,64,248,0.45);
+        }
+        [data-theme="light"] .glass-card {
+            background: rgba(255,255,255,0.88);
+            border-color: rgba(152,64,248,0.18);
+            box-shadow: 0 4px 32px rgba(0,0,0,0.08);
+        }
+        [data-theme="light"] .glass-card:hover {
+            border-color: rgba(152,64,248,0.4);
+            box-shadow: 0 4px 40px rgba(152,64,248,0.12);
+        }
+        [data-theme="light"] .amort-table {
+            border-color: rgba(0,0,0,0.1);
+        }
+        [data-theme="light"] .amort-table th {
+            background: rgba(152,64,248,0.14);
+            color: #1a2340;
+            border-bottom-color: rgba(0,0,0,0.1);
+        }
+        [data-theme="light"] .amort-table td {
+            color: #1a2340;
+            border-bottom-color: rgba(0,0,0,0.06);
+        }
+        [data-theme="light"] .amort-table tr:nth-child(even) td {
+            background: rgba(0,0,0,0.03);
+        }
+        [data-theme="light"] .amort-table tr:hover td {
+            background: rgba(152,64,248,0.06);
+        }
+        [data-theme="light"] .seg-bar-tooltip {
+            background: rgba(255,255,255,0.96);
+            color: #1a2340;
+        }
+        [data-theme="light"] #emi_bar_principal { background: rgb(110,75,170) !important; }
+        [data-theme="light"] #emi_bar_interest  { background: #b91c4a !important; }
+        [data-theme="light"] #sip_bar_principal { background: rgb(110,75,170) !important; }
+        [data-theme="light"] #sip_bar_returns   { background: #15803d !important; }
+
+        /* ── Segmented bar ── */
+        .seg-bar {
+            position: relative;
+            display: flex;
+            width: 100%;
+            height: 6px;
+            border-radius: 6px;
+            overflow: visible;
+            cursor: default;
+        }
+        .seg-bar-fill {
+            height: 100%;
+            transition: width 0.45s ease;
+        }
+        .seg-bar-fill:first-child { border-radius: 6px 0 0 6px; }
+        .seg-bar-fill:last-child  { border-radius: 0 6px 6px 6px; }
+        .seg-bar-tooltip {
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15,15,25,0.94);
+            border: 1px solid rgba(152,64,248,0.3);
+            border-radius: 8px;
+            padding: 6px 14px;
+            font-size: 0.78rem;
+            color: #e2e2e2;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.18s;
+            z-index: 20;
+        }
+        .seg-bar:hover .seg-bar-tooltip { opacity: 1; }
+    </style>
+</head>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4SWYN9C0EQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4SWYN9C0EQ');
+</script>
+
+<body class="">
+
+
+    <div class="wrapper">
+        <!--  HEADER STARTS HERE -->
+        <header class="container mx-auto xxxs:px-3 xxs:px-5 lg:px-12 xl:px-0 md:px-10 sm:px-5">
+            <div class="flex items-center gap-2 mt-8 ">
+                <img class="animate-[spin_2s_linear_infinite] logo" src="assets/img/logo.svg" alt="">
+                <p class="text-xl sm:text-2xl font-bold text-white">FinPlanner.app</p>
+
+                <span class="text-right mx-2 xxs:mx-1">
+                    <a href="https://blogs.finplanner.app/">
+                        <p class="text-xl sm:text-lg text-white font-bold"> |  <span class="mx-2 xxs:mx-1">Blog</span> </p></a>
+                </span>
+
+                <button id="theme-toggle"
+                    aria-label="Toggle theme"
+                    class="ml-auto flex items-center justify-center w-9 h-9 rounded-full text-white transition-all duration-200 hover:bg-purple-600/20 focus:outline-none"
+                    style="border: 1px solid rgba(152,64,248,0.4);">
+                    <i class="fa-solid fa-sun"></i>
+                </button>
+            </div>
+
+        </header>
+
+        <!-- BANNER STARTS HERE -->
+        <section id="main_section" class="container mx-auto mt-32 banner sm:px-5 lg:px-12 xl:px-0 md:px-10">
+            <h1 class="font-bold text-white xxxs:text-4xl xxs:text-5xl xxxs:text-center sm:text-start sm:text-6xl">
+                <!-- Make Home Loan <br/> Interest free with SIP -->
+                <span class="text-purple-600">Make</span>
+                 Home Loan <br class="sm:hidden lg:block">
+                 Interest free <span class="text-purple-600">with</span> 
+                 SIP </h1>
+            <div class="xxxs:text-center sm:text-start">
+                <a href="#panel_emi">
+                    <button class="px-10 text-xl font-bold text-gray-900 capitalize button__gradient mt-24">
+                        Get Started
+                    </button>
+                </a>
+            </div>
+        </section>
+    </div>
+
+    
+    <section class="container mx-auto xxs:px-5 xxxs:px-3 sm:px-5 md:px-10 lg:px-12 xl:px-15 2xl:px-15">
+        <div class="grid grid-rows-1 gap-16 lg:grid-flow-col md:grid-flow-row mt-24">
+            <!-- ==============   EMI PANEL   =========== -->
+            <div class="flex justify-start" id="panel_emi">
+                <div class="glass-card">
+                    <h1 class="font-bold text-white xxxs:text-3xl xxs:text-4xl sm:text-4xl ">
+                        EMI <span class="text-purple-600">Calculator</span>
+                    </h1>
+
+                    <div id="emi_bar" class="seg-bar" style="margin-top:16px;">
+                        <div id="emi_bar_principal" class="seg-bar-fill" style="width:50%;background:rgb(73,54,114);"></div>
+                        <div id="emi_bar_interest"  class="seg-bar-fill" style="width:50%;background:#8b2341;"></div>
+                        <div class="seg-bar-tooltip" id="emi_bar_tooltip">Principal: — &nbsp;|&nbsp; Interest: —</div>
+                    </div>
+
+                    <!-- ===========       Loan Amount     ================ -->
+                    <div class="flex items-center justify-between w-full mt-8">
+                        <h1 class="font-bold text-white xxs:text-lg sm:text-base">Loan Amount</h1>
+                        <button id="value_loan_amt" class="button editable value-btn xxxs:text-l xxs:text-l sm:text-base font-bold text-center
+                         text-white px-5 rounded-3xl sm:py-1" contenteditable="true">
+                            25,00,000
+                            </button>
+                    </div>
+                    <input id="slider_loan_amt" type="range" value="2500000" min="500000" max="5000000" step="50000"
+                        class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-gray mt-3 dark:bg-gray-700">
+
+                    <!-- ===========       Tenure        ================ -->
+                    <div class="flex items-center justify-between w-full mt-4">
+                        <h1 class="font-bold text-white xxs:text-lg sm:text-base">Tenure</h1>
+                        <button
+                            class="value-btn xxxs:text-l xxs:text-base sm:text-base font-bold text-center text-white rounded-3xl px-5 sm:py-1">
+                            <span id="value_tenure" contenteditable="true">25</span> &nbsp;years
+                            </button>
+                    </div>
+                    <input id="slider_tenure" type="range" value="25" min="0" max="30" step="1"
+                        class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-gray mt-3 dark:bg-gray-700">
+
+                    <!-- ===========       Interest Rate     ================ -->
+                    <div class="flex items-center justify-between w-full mt-4">
+                        <h1 class="font-bold text-white xxs:text-lg sm:text-base">Interest Rate</h1>
+                        <button
+                            class="value-btn xxxs:text-l xxs:text-base sm:text-base font-bold text-center text-white rounded-3xl px-5 sm:py-1">
+                            <span id="value_emi_rate" contenteditable="true">8.9</span>&nbsp;%
+                            </button>
+                    </div>
+                    <input id="slider_emi_rate" type="range" value="8.9" min="0.00" max="15.00" step=".10"
+                        class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-gray mt-3 dark:bg-gray-700">
+
+                    <div id="section_emi_var" class="hover-unblur">
+                        <!-- ===========       EMI Amount     ================ -->
+                        <div class="flex items-center justify-between w-full mt-4">
+                            <h1 class="font-bold text-white xxs:text-lg sm:text-base">EMI Amount</h1>
+                            <button id="value_emi_amt"
+                                class="result-btn-negative xxxs:text-l xxs:text-base sm:text-base font-bold text-center text-white rounded-3xl px-5 sm:py-1">
+                                16,647
+                                </button>
+                        </div>
+
+                        <!-- ===========       Interest Amount     ================ -->
+                        <div class="flex items-center justify-between w-full mt-4">
+                            <h1 class="font-bold text-white xxs:text-lg sm:text-base">Interest Amount</h1>
+                            <button id="value_interest_amt"
+                                class="result-btn-negative xxxs:text-l xxs:text-base sm:text-base font-bold text-center text-white rounded-3xl px-5 sm:py-1">
+                                29,94,154
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-36">
+                        <canvas id="emi_chart"></canvas>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ==============   SIP PANEL   =========== -->
+            <div id="panel_sip" class="flex justify-center hover-unblur lg:blur-sm">
+                <div class="glass-card">
+                    <h1 class="font-bold text-white xxxs:text-3xl xxs:text-4xl sm:text-4xl">
+                        SIP <span class="text-purple-600">Calculator</span>
+                    </h1>
+
+                    <div id="sip_bar" class="seg-bar" style="margin-top:16px;">
+                        <div id="sip_bar_principal" class="seg-bar-fill" style="width:50%;background:rgb(73,54,114);"></div>
+                        <div id="sip_bar_returns"   class="seg-bar-fill" style="width:50%;background:#0e4616;"></div>
+                        <div class="seg-bar-tooltip" id="sip_bar_tooltip">Invested: — &nbsp;|&nbsp; Gain: —</div>
+                    </div>
+
+                    <!-- ===========       Expected Returns     ================ -->
+                    <div class="flex items-center justify-between w-full mt-8">
+                        <h1 class="font-bold text-white xxs:text-lg sm:text-base">Expected Returns</h1>
+                        <button
+                            class="value-btn xxxs:text-l xxs:text-base sm:text-base font-bold text-center text-white rounded-3xl px-5 sm:py-1">
+                            <span id="value_sip_rate" contenteditable="true">12</span> &nbsp;%
+                            </button>
+                    </div>
+                    <input id="slider_sip_rate" type="range" value="12" step="1.0" max="30"
+                        class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-gray mt-3 dark:bg-gray-700">
+
+                    <!-- ===========      SIP Tenure        ================ -->
+                    <div class="flex items-center justify-between w-full mt-4">
+                        <h1 class="font-bold text-white xxs:text-lg sm:text-base">Tenure</h1>
+                        <button
+                            class="value-btn xxxs:text-l xxs:text-base sm:text-base font-bold text-center text-white rounded-3xl px-5 sm:py-1">
+                            <span id="value_sip_tenure" contenteditable="true">25</span> &nbsp;years
+                            </button>
+                    </div>
+                    <input id="slider_sip_tenure" type="range" value="25" min="0" max="30" step="1"
+                        class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-gray mt-3 dark:bg-gray-700">
+
+                    <!-- ===========      Lumpsum Selector     ================ -->
+                    <div
+                        class="flex items-center w-full xxxs:justify-center sm:justify-between mt-4 xxs:gap-10 sm:gap-0 sm:flex-nowrap">
+                        <h1 class="font-bold text-white xxs:text-lg sm:text-base mr-10">Lumpsum</h1>
+
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <!-- ===========      Lumpsum Checkbox     ================ -->
+                            <input type="checkbox" id="checkbox_lumpsum" class="sr-only peer" checked>
+                            <div class="w-11 h-6 bg-gray-200 rounded-full peer dark:bg-gray-700 peer-focus:ring-4 peer-focus:ring-purple-300 dark:peer-focus:ring-purple-800 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-purple-600"></div>
+                        </label>
+                        <h1 class="font-bold text-white xxs:text-lg sm:text-base ml-8">SIP</h1>
+                    </div>
+
+                    <!-- ===========      Sip Amount     ================ -->
+                    <div class="flex items-center justify-between w-full mt-4">
+                        <h1 id="text_sip_amt" class="font-bold text-white xxs:text-lg sm:text-base">Sip Amount</h1>
+                        <button id="value_sip_amt" contenteditable="true"
+                            class="editable result-btn-negative xxxs:text-l xxs:text-base sm:text-base font-bold text-center text-white rounded-3xl px-5 sm:py-1">
+                            1,500
+                            </button>
+                    </div>
+
+
+
+                    <div id="div_outflow" class="flex items-center justify-between w-full mt-4">
+                        <h1 class="font-bold text-white xxs:text-lg sm:text-base">Total Outflow</h1>
+                        <button id="value_outflow_amt"
+                            class="result-btn-negative xxxs:text-l xxs:text-base sm:text-base font-bold text-center text-white rounded-3xl px-5 sm:py-1">
+                            18,147
+                            </button>
+                    </div>
+
+                    
+                    <div id="div_sip_invested_amt" class="flex items-center justify-between w-full mt-4">
+                        <h1 class=" text-white xxs:text-lg sm:text-base">Total Invested</h1>
+                        <button id="value_sip_invested_amt"
+                            class="result-btn-positive xxxs:text-l xxs:text-base sm:text-base font-bold text-center text-white rounded-3xl px-5 sm:py-1">
+                            28,46,452
+                            </button>
+                    </div>
+
+                    <div id="div_sip_return" class="flex items-center justify-between w-full mt-4">
+                        <h1 class=" text-white xxs:text-lg sm:text-base">Gain</h1>
+                        <button id="value_sip_return"
+                            class="result-btn-positive xxxs:text-l xxs:text-base sm:text-base font-bold text-center text-white rounded-3xl px-5 sm:py-1">
+                            20,00,000
+                            </button>
+                    </div>
+
+                                        <!-- Returns -->
+                    <!-- <div class="flex items-center justify-between w-full mt-8">
+                        <h1 class="font-bold text-white xxs:text-lg sm:text-base">Returns</h1>
+                        <button id="value_sip_return"
+                            class="xxxs:text-l xxs:text-base sm:text-base font-bold text-center text-white bg-purple-500 rounded-3xl px-5 sm:py-1" >
+                            20,00,000
+                        </button>
+                    </div> -->
+
+                    <!-- <div id="div_sip_return_amt" class="flex items-center justify-between w-full mt-6">
+                        <h1 class="font-bold text-white xxs:text-lg sm:text-base">Total Value</h1>
+                        <button id="value_sip_return_amt"
+                            class="xxxs:text-l xxs:text-base sm:text-base font-bold text-center text-white bg-green-700 rounded-3xl px-5 sm:py-1">
+                            28,46,452
+                            </button>
+                    </div> -->
+
+
+
+                    <div id="div_sip_chart" class="mt-10">
+                        <canvas id="sip_chart"></canvas>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container mx-auto xl:px-0 xxs:px-5 xxxs:px-3 lg:px-12 sm:px-5 md:px-10 mt-24">
+        <div class=" text-white xxs:text-xl sm:text-xl ">
+            <span class="font-bold">:) Wanna change Number format ? </span>
+            <a class="text-purple-600 sm:text-lg" href="https://www.wikihow.com/Change-Your-Browser%27s-Language" target="_blank">
+                 Update browser language or switch </a>
+
+                <!-- ===========      Number System Selector     ================ -->
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <!-- ===========      Lumpsum Checkbox     ================ -->
+                    <input type="checkbox" id="checkbox_number_system" class="sr-only peer">
+                    <div class="w-11 h-6 bg-gray-200 rounded-full peer dark:bg-gray-700 peer-focus:ring-4 peer-focus:ring-purple-300 dark:peer-focus:ring-purple-800 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-purple-600"></div>
+                </label>
+                <!-- <label class="relative inline-flex items-center cursor-pointer">
+                     ===========      Number System Checkbox     ================ 
+                    <input type="checkbox" id="checkbox_number_system" class="sr-only peer">
+                    <div
+                        class="ml-4 w-16 h-8 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300
+                            dark:peer-focus:ring-black-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full
+                            peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] 
+                            after:bg-white after:border-gray-300 after:border after:rounded-full after:h-7 after:w-7 after:ml-4 after:transition-all
+                            dark:border-gray-600 peer-checked:bg-dark-600">
+                    </div>
+                </label> -->
+        </div>
+
+    </section>
+    
+    <section class="container mx-auto xl:px-0 xxs:px-5 xxxs:px-3 lg:px-12 sm:px-5 md:px-10 mt-16">
+
+        <!-- ==============  Loan Amortisation Table ==================== -->
+        <h2 class="font-bold text-purple-600 underline xxxs:text-xl sm:text-2xl mt-10">
+            Loan Amortisation Table
+        </h2>
+        <div id="div_amortisation" class="text-white mt-10 sm:text-lg">
+        </div>
+
+    </section>
+
+    <!-- Upcoming features -->
+    <section class="container mx-auto xl:px-0 xxs:px-5 xxxs:px-3 lg:px-12 sm:px-5 md:px-10 mt-36">
+        <div class="grid items-end grid-rows-1 md:gap-30 xl:gap-0 2xl:gap-40 xl:grid-flow-col lg:grid-flow-row">
+            <div>
+                <h1
+                    class="font-bold text-purple-600 xxs:text-3xl xxxs:text-center sm:text-4xl 
+                    sm:text-center md:text-center lg:text-center xl:text-start">
+                    Looking for something else ?</h1>
+
+                <div class="font-bold text-white bg-purple-600 xxs:text-3xl sm:text-3xl premium__div">
+                    <span> <a href="https://finplannerapp.canny.io/" target="_blank">Drop here</a></span>
+                </div>
+
+
+            </div>
+
+            <div class="text-3xl font-bold text-white my-10 blur-sm">
+                Features
+            </div>
+
+            <div class="grid grid-cols-2 gap-16 content-center">
+
+                <ul class="text-3xl font-bold text-white list-disc blur-lg">
+                    <li class="mt-4 ml-14">lorem ipsum</li>
+                    <li class="mt-2 ml-14">lorem ipsum</li>
+                    <li class="mt-2 ml-14">lorem ipsum</li>
+                    <li class="mt-2 ml-14">lorem ipsum</li>
+                    <li class="mt-2 ml-14">lorem ipsum</li>
+    
+                </ul>
+
+                <img src="assets/img/mobile.jpg" class="mb-img sm:rounded-3xl" alt="">
+            </div>
+
+
+
+        </div>
+
+    </section>
+
+    <!-- Lead Geneeration -->
+    <section class="container mx-auto xxs:px-5 xxxs:px-3 sm:px-5 md:px-10 xl:px-0 lg:px-12 mt-24 blur-sm">
+        <p class="font-bold text-white xxxs:text-center sm:text-center lg:text-start xxxs:text-4xl sm:text-5xl">
+            Coming Soon ...
+        </p>
+        <div
+            class="flex items-center gap-40 xxxs:flex-wrap sm:justify-center lg:justify-start xxxs:gap-10 xxs:gap-10 sm:gap-20 lg:gap-40 lg:flex-nowrap xxxs:mt-5 xxs:mt-14 sm:mt-24 xxxs:justify-center">
+            <div class="py-3 abc__website xxxs:text-2xl sm:text-2xl xxxs:px-5 xxs:px-14 sm:px-10">
+                abc@website.com
+            </div>
+            <div class="text-white xxs:text-2xl sm:text-3xl">
+                Drop a mail and get notified !
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <section class="container mx-auto xxs:px-5 xxxs:px-3 xl:px-0 md:px-10 lg:px-12 mt-36 mb-14">
+
+        <div class="flex items-start xxxs:flex-wrap lg:flex-nowrap xxxs:gap-10 md:gap-20 lg:gap-40 mt-36">
+            <div
+                class="flex items-center gap-4 lg:w-1/2 xxxs:w-full md:w-full lg:justify-start xxxs:justify-center md:justify-center">
+                <img src="assets/img/logo.svg" class="logo" alt="logo">
+                <p class="sm:text-3xl xxxs:text-2xl font-bold text-white">FinPlanner.app</p>
+
+            </div>
+            <div class="xxxs:w-full md:w-full lg:w-max">
+                <p class="sm:text-5xl xxxs:text-4xl font-bold text-purple-600 xxxs:text-center md:text-center lg:text-start">
+                    Connect
+                </p>
+                <p id="email"
+                    class="mt-10 font-normal text-white xxxs:text-2xl xxs:text-2xl xxxs:text-center md:text-center lg:text-start">
+                    feedback@finplanner.app
+                </p>
+                <div class="flex gap-10 mt-10 xxxs:justify-center md:justify-center lg:justify-start">
+                    <i class="text-4xl text-white fa-brands fa-linkedin "></i>
+                    <i class="text-4xl text-white fa-brands fa-instagram "></i>
+                    <i class="text-4xl text-white fa-brands fa-facebook-f "></i>
+                    <i class="text-4xl text-white fa-brands fa-twitter "></i>
+                </div>
+            </div>
+        </div>
+
+    </section>
+</body>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+<script src="js/index.js"></script>
+
+</html>
