@@ -4,6 +4,53 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FinPlanner — Interest-Free Home Loan with SIP</title>
+    <meta name="description" content="Free EMI & SIP calculator — find out how to eliminate your home loan interest by investing in SIP. Supports ₹ and $ locales with full amortization breakdown.">
+    <link rel="canonical" href="https://finplanner.app/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="FinPlanner">
+    <meta property="og:title" content="FinPlanner — Interest-Free Home Loan with SIP">
+    <meta property="og:description" content="Free EMI & SIP calculator — find out how to eliminate your home loan interest by investing in SIP. Supports ₹ and $ locales with full amortization breakdown.">
+    <meta property="og:url" content="https://finplanner.app/">
+    <meta property="og:image" content="https://finplanner.app/assets/img/rounded.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="FinPlanner — Interest-Free Home Loan with SIP">
+    <meta name="twitter:description" content="Free EMI & SIP calculator — find out how to eliminate your home loan interest by investing in SIP. Supports ₹ and $ locales with full amortization breakdown.">
+    <meta name="twitter:image" content="https://finplanner.app/assets/img/rounded.png">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is EMI and how is it calculated?",
+          "acceptedAnswer": { "@type": "Answer", "text": "EMI (Equated Monthly Instalment) is the fixed monthly payment to repay a loan, calculated as: EMI = P × r × (1+r)ⁿ / ((1+r)ⁿ − 1), where P is principal, r is the monthly interest rate, and n is the number of months." }
+        },
+        {
+          "@type": "Question",
+          "name": "How can a SIP offset my home loan interest?",
+          "acceptedAnswer": { "@type": "Answer", "text": "By investing the equivalent of your monthly loan interest into a SIP, the compounding returns over the loan tenure can grow to cover the total interest paid — effectively making your home loan interest-free." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it better to prepay the loan or invest in SIP?",
+          "acceptedAnswer": { "@type": "Answer", "text": "If your SIP return rate exceeds your home loan interest rate, investing is mathematically better. Home loan rates are typically 8–9%, while long-term equity SIPs can return 10–12%. Prepayment offers a guaranteed return equal to your loan rate, while SIP returns are market-linked." }
+        }
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "FinPlanner EMI & SIP Calculator",
+      "url": "https://finplanner.app/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Web",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+      "description": "Free EMI & SIP calculator to find out how to eliminate your home loan interest by investing in SIP. Supports Indian Rupee and US Dollar locales with full amortization breakdown."
+    }
+    </script>
     <script>(function(){var m=document.cookie.match(/(?:^|; )fp_theme=([^;]*)/);document.documentElement.setAttribute('data-theme',m?decodeURIComponent(m[1]):'dark');})();</script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/index.css">
@@ -14,7 +61,7 @@
 <header class="hdr">
     <div class="wrap">
         <div class="hdr-inner">
-            <img src="assets/img/logo.svg" class="logo" alt="">
+            <img src="assets/img/logo.svg" class="logo" alt="FinPlanner logo">
             <span class="brand">FinPlanner</span>
             <div class="spacer"></div>
             <a href="https://blogs.finplanner.app/" class="nav-a">Blog</a>
@@ -193,7 +240,7 @@
     </button>
     <div class="amort-wrap" id="amort-wrapper" style="display:none;">
         <div style="padding:20px 24px 16px;border-bottom:1px solid rgba(255,255,255,0.06);">
-            <canvas id="amort_chart" height="95"></canvas>
+            <canvas id="amort_chart"></canvas>
         </div>
         <div id="div_amortisation"></div>
     </div>
@@ -212,6 +259,72 @@
     </div>
 </section>
 
+<!-- FAQ -->
+<section style="max-width:760px;margin:60px auto 0;padding:0 20px 80px;">
+    <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:20px;">Frequently Asked <span class="grad">Questions</span></h2>
+
+    <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">
+            What is EMI and how is it calculated?
+            <i class="fa-solid fa-chevron-down faq-icon"></i>
+        </button>
+        <div class="faq-a">
+            EMI (Equated Monthly Instalment) is the fixed monthly payment you make to repay a loan. It is calculated using the formula: EMI = P × r × (1+r)ⁿ / ((1+r)ⁿ − 1), where P is the principal, r is the monthly interest rate, and n is the number of months.
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">
+            How can a SIP offset my home loan interest?
+            <i class="fa-solid fa-chevron-down faq-icon"></i>
+        </button>
+        <div class="faq-a">
+            If you invest the equivalent of your loan interest every month into a SIP, the compounding returns over the loan tenure can grow to cover the total interest paid — effectively making your home loan interest-free. This calculator shows you exactly how much SIP is needed.
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">
+            What SIP return rate should I assume?
+            <i class="fa-solid fa-chevron-down faq-icon"></i>
+        </button>
+        <div class="faq-a">
+            A conservative estimate for equity mutual funds is 10–12% CAGR over the long term. Historically, diversified index funds have delivered around 12% annually over 15–20 year periods. You can adjust the rate in the calculator to see different scenarios.
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">
+            Is it better to prepay the loan or invest in SIP?
+            <i class="fa-solid fa-chevron-down faq-icon"></i>
+        </button>
+        <div class="faq-a">
+            If your SIP return rate exceeds your home loan interest rate, investing is mathematically better. Home loan rates typically range from 8–9%, while long-term equity SIPs can return 10–12%. However, prepayment offers a guaranteed return equal to your loan rate, while SIP returns are market-linked.
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">
+            What is a lumpsum investment vs SIP?
+            <i class="fa-solid fa-chevron-down faq-icon"></i>
+        </button>
+        <div class="faq-a">
+            A SIP (Systematic Investment Plan) spreads investments in fixed monthly amounts, reducing timing risk through rupee-cost averaging. A lumpsum is a one-time investment of the full amount. SIPs suit regular income earners; lumpsum works best when you have a large sum ready to deploy.
+        </div>
+    </div>
+</section>
+
+<script>
+function toggleFaq(btn) {
+    const answer = btn.nextElementSibling;
+    const icon = btn.querySelector('.faq-icon');
+    const isOpen = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', !isOpen);
+    answer.style.maxHeight = isOpen ? null : answer.scrollHeight + 'px';
+    icon.style.transform = isOpen ? '' : 'rotate(180deg)';
+}
+</script>
+
 <!-- FOOTER -->
 <footer class="footer" style="margin-top:60px;">
     <div class="footer-in">
@@ -221,12 +334,12 @@
         </div>
         <div>
             <p style="color:var(--muted);font-size:0.78rem;margin-bottom:10px;">feedback@finplanner.app</p>
-            <div style="display:flex;gap:18px;">
+            <!-- <div style="display:flex;gap:18px;">
                 <i class="fa-brands fa-linkedin soc"    onmouseover="this.style.color='#0077b5'" onmouseout="this.style.color=''"></i>
                 <i class="fa-brands fa-instagram soc"   onmouseover="this.style.color='#e1306c'" onmouseout="this.style.color=''"></i>
                 <i class="fa-brands fa-facebook-f soc"  onmouseover="this.style.color='#1877f2'" onmouseout="this.style.color=''"></i>
                 <i class="fa-brands fa-x-twitter soc"   onmouseover="this.style.color='#1da1f2'" onmouseout="this.style.color=''"></i>
-            </div>
+            </div> -->
         </div>
     </div>
 </footer>

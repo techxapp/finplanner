@@ -4,6 +4,62 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FinPlanner — Home Loan Prepayment Calculator</title>
+    <meta name="description" content="Simulate home loan prepayments and see how much interest you save. Compare reduce-tenure vs reduce-EMI strategies with a full amortization chart and yearly breakdown.">
+    <link rel="canonical" href="https://finplanner.app/prepayment.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="FinPlanner">
+    <meta property="og:title" content="FinPlanner — Home Loan Prepayment Calculator">
+    <meta property="og:description" content="Simulate home loan prepayments and see how much interest you save. Compare reduce-tenure vs reduce-EMI strategies with a full amortization chart and yearly breakdown.">
+    <meta property="og:url" content="https://finplanner.app/prepayment.html">
+    <meta property="og:image" content="https://finplanner.app/assets/img/rounded.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="FinPlanner — Home Loan Prepayment Calculator">
+    <meta name="twitter:description" content="Simulate home loan prepayments and see how much interest you save. Compare reduce-tenure vs reduce-EMI strategies with a full amortization chart and yearly breakdown.">
+    <meta name="twitter:image" content="https://finplanner.app/assets/img/rounded.png">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "FinPlanner Home Loan Prepayment Calculator",
+      "url": "https://finplanner.app/prepayment.html",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Web",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+      "description": "Simulate home loan prepayments and see how much interest you save. Compare reduce-tenure vs reduce-EMI strategies with a full amortization chart."
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the benefit of prepaying a home loan?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Prepaying reduces your outstanding principal, which lowers the total interest you pay over the loan tenure. Even a single lump-sum prepayment early in the loan can save lakhs in interest."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I reduce EMI or reduce tenure when prepaying?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Reducing tenure saves more interest overall because the loan is paid off faster. Reducing EMI lowers your monthly outflow but keeps the loan running longer, resulting in higher total interest paid."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How often can I make prepayments?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Most banks allow multiple prepayments per year. This calculator supports up to 5 one-time prepayments at specific months plus an optional recurring annual prepayment."
+          }
+        }
+      ]
+    }
+    </script>
     <script>(function(){var m=document.cookie.match(/(?:^|; )fp_theme=([^;]*)/);document.documentElement.setAttribute('data-theme',m?decodeURIComponent(m[1]):'dark');})();</script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/prepayment.css">
@@ -14,7 +70,7 @@
 <header class="hdr">
     <div class="wrap">
         <div class="hdr-inner">
-            <a href="index.html"><img src="assets/img/logo.svg" class="logo" alt=""></a>
+            <a href="index.html"><img src="assets/img/logo.svg" class="logo" alt="FinPlanner logo"></a>
             <a href="index.html"><span class="brand">FinPlanner</span></a>
             <div class="spacer"></div>
             <a href="https://blogs.finplanner.app/" class="nav-a">Blog</a>
@@ -180,11 +236,77 @@
     </button>
     <div class="amort-wrap" id="amort-wrapper" style="display:none;">
         <div style="padding:20px 24px 16px;border-bottom:1px solid rgba(255,255,255,0.06);">
-            <canvas id="amort_chart" height="100"></canvas>
+            <canvas id="amort_chart"></canvas>
         </div>
         <div id="div_amortisation"></div>
     </div>
 </section>
+
+<!-- FAQ -->
+<section style="max-width:760px;margin:0 auto;padding:0 20px 80px;">
+    <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:20px;">Frequently Asked <span class="grad">Questions</span></h2>
+
+    <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">
+            What is the benefit of prepaying a home loan?
+            <i class="fa-solid fa-chevron-down faq-icon"></i>
+        </button>
+        <div class="faq-a">
+            Prepaying reduces your outstanding principal, which lowers the total interest you pay over the loan tenure. Even a single lump-sum prepayment early in the loan can save lakhs in interest.
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">
+            Should I reduce EMI or reduce tenure when prepaying?
+            <i class="fa-solid fa-chevron-down faq-icon"></i>
+        </button>
+        <div class="faq-a">
+            Reducing tenure saves more interest overall because the loan is paid off faster. Reducing EMI lowers your monthly outflow but keeps the loan running longer, resulting in higher total interest paid.
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">
+            How often can I make prepayments?
+            <i class="fa-solid fa-chevron-down faq-icon"></i>
+        </button>
+        <div class="faq-a">
+            Most banks allow multiple prepayments per year. This calculator supports up to 5 one-time prepayments at specific months plus an optional recurring annual prepayment.
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">
+            Does prepayment attract any penalty?
+            <i class="fa-solid fa-chevron-down faq-icon"></i>
+        </button>
+        <div class="faq-a">
+            RBI guidelines prohibit prepayment penalties on floating-rate home loans. Fixed-rate loans may carry a penalty (typically 1–2% of the prepaid amount), so check your loan agreement before making a prepayment.
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)" aria-expanded="false">
+            When is the best time to prepay?
+            <i class="fa-solid fa-chevron-down faq-icon"></i>
+        </button>
+        <div class="faq-a">
+            The earlier in the loan tenure you prepay, the more interest you save — because interest is front-loaded in an EMI schedule. Prepaying in the first few years has a significantly larger impact than prepaying near the end.
+        </div>
+    </div>
+</section>
+
+<script>
+function toggleFaq(btn) {
+    const answer = btn.nextElementSibling;
+    const icon = btn.querySelector('.faq-icon');
+    const isOpen = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', !isOpen);
+    answer.style.maxHeight = isOpen ? null : answer.scrollHeight + 'px';
+    icon.style.transform = isOpen ? '' : 'rotate(180deg)';
+}
+</script>
 
 <!-- FOOTER -->
 <footer class="footer">
@@ -195,12 +317,12 @@
         </div>
         <div>
             <p style="color:var(--muted);font-size:0.78rem;margin-bottom:10px;">feedback@finplanner.app</p>
-            <div style="display:flex;gap:18px;">
+            <!-- <div style="display:flex;gap:18px;">
                 <i class="fa-brands fa-linkedin soc"    onmouseover="this.style.color='#0077b5'" onmouseout="this.style.color=''"></i>
                 <i class="fa-brands fa-instagram soc"   onmouseover="this.style.color='#e1306c'" onmouseout="this.style.color=''"></i>
                 <i class="fa-brands fa-facebook-f soc"  onmouseover="this.style.color='#1877f2'" onmouseout="this.style.color=''"></i>
                 <i class="fa-brands fa-x-twitter soc"   onmouseover="this.style.color='#1da1f2'" onmouseout="this.style.color=''"></i>
-            </div>
+            </div> -->
         </div>
     </div>
 </footer>

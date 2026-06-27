@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://finplanner.app/sitemap.xml

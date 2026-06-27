@@ -290,11 +290,12 @@
             },
             options: {
                 responsive: true,
+                maintainAspectRatio: false,
                 interaction: { mode: 'index', intersect: false },
                 animation: { duration: 400 },
                 plugins: {
                     legend: {
-                        labels: { color: textClr, font: { size: 11, weight: '600' }, boxWidth: 12, padding: 16 }
+                        labels: { color: textClr, font: { size: 11, weight: '600' }, boxWidth: 12, padding: 12 }
                     },
                     tooltip: {
                         callbacks: { label: ctx => '  ' + ctx.dataset.label + ': ' + fmt(ctx.parsed.y) }
