@@ -3,10 +3,11 @@
 
     // ── State ──────────────────────────────────────────────────────────
     let locale    = 'en-IN';
-    let mode      = 'tenure'; // 'tenure' | 'emi'
+    let mode      = 'tenure'; // mode for the next one-time prepayment: 'tenure' | 'emi'
+    let annualMode = 'tenure'; // mode for the recurring annual prepayment
     let amortOpen = false;
     let chartAmort = null;
-    let prepayments = []; // [{month, amount}]
+    let prepayments = []; // [{month, amount, mode}]
 
     // ── DOM helpers ────────────────────────────────────────────────────
     const el  = id => document.getElementById(id);
@@ -32,44 +33,47 @@
     // ── Simulate loan with prepayments ─────────────────────────────────
     // Returns { totalInterest, totalMonths, monthlyData[] }
     // monthlyData: [{year, endBal, annInterest, annPrincipal}]
-    function simulate(P, annRate, totalMonths, origEmi, ppList, annualPp, reduceTenure) {
+    // Each prepayment carries its own mode ('tenure' | 'emi'); annualMode applies to the recurring one.
+    function simulate(P, annRate, totalMonths, origEmi, ppList, annualPp, annualMode) {
         const r = annRate / (12 * 100);
         let bal = P;
         let emi = origEmi;
+        let termEnd = totalMonths; // month the loan is currently scheduled to end
         let totalInterest = 0;
         let month = 0;
         let annI = 0, annP = 0;
         const yearlyData = [];
-        let firstPpMonth = ppList.length > 0 ? Math.min(...ppList.map(p => p.month)) : Infinity;
-        if (annualPp > 0 && ppList.length === 0) firstPpMonth = parseInt(el('pp_month').value) || 12;
 
-        // build a map: month -> extra prepayment
+        // build a map: month -> [{amount, mode}]
         const ppMap = {};
-        ppList.forEach(p => { ppMap[p.month] = (ppMap[p.month] || 0) + p.amount; });
+        const addPp = (m, amount, md) => { (ppMap[m] = ppMap[m] || []).push({ amount, mode: md }); };
+        ppList.forEach(p => addPp(p.month, p.amount, p.mode));
 
-        // annual recurring: from firstPpMonth, every 12 months
+        // annual recurring: from the prepayment month, every 12 months
         if (annualPp > 0) {
             const startMonth = parseInt(el('pp_month').value) || 12;
-            for (let m = startMonth; m <= totalMonths; m += 12) {
-                ppMap[m] = (ppMap[m] || 0) + annualPp;
-            }
+            for (let m = startMonth; m <= totalMonths; m += 12) addPp(m, annualPp, annualMode);
         }
 
         for (let m = 1; m <= totalMonths * 2; m++) { // extra headroom
             if (bal <= 0.5) break;
 
-            // Apply any prepayment at this month (before EMI payment)
+            // Apply any prepayments at this month (before EMI payment), each in its own mode
             if (ppMap[m]) {
-                const ppAmt = Math.min(ppMap[m], bal);
-                bal -= ppAmt;
-                if (bal <= 0.5) { month = m; break; }
-                // Recalculate EMI/tenure after prepayment
-                const rem = totalMonths - m + 1;
-                if (!reduceTenure && rem > 0) {
-                    // Reduce EMI: same remaining months, new EMI
-                    emi = bal * r / (1 - Math.pow(1 + r, -rem));
+                for (const pp of ppMap[m]) {
+                    bal -= Math.min(pp.amount, bal);
+                    if (bal <= 0.5) break;
+                    if (pp.mode === 'emi') {
+                        // Reduce EMI: keep the currently scheduled end month, recompute EMI
+                        const rem = termEnd - m + 1;
+                        if (rem > 0) emi = bal * r / (1 - Math.pow(1 + r, -rem));
+                    } else {
+                        // Reduce Tenure: EMI stays fixed; work out the new end month
+                        const x = 1 - bal * r / emi;
+                        if (x > 0) termEnd = m - 1 + Math.ceil(-Math.log(x) / Math.log(1 + r) - 1e-6);
+                    }
                 }
-                // Reduce Tenure: EMI stays fixed; tenure shortens naturally
+                if (bal <= 0.5) { month = m; break; }
             }
 
             const interest = bal * r;
@@ -133,7 +137,6 @@
         const annRate  = parseFloat(el('emi_rate').value) || 0;
         const tenureYr = parseInt(el('tenure').value) || 0;
         const annualPp = parse(el('annual_pp').value);
-        const reduceTenure = mode === 'tenure';
 
         if (!P || !annRate || !tenureYr) return;
 
@@ -144,27 +147,21 @@
         set('sum_orig_emi',  fmt(orig.emi));
         set('sum_orig_int',  fmt(orig.totalInterest));
 
-        // Modified (with prepayments)
-        const ppList = [...prepayments];
-        // Also include the current form values as a "preview" prepayment if amount > 0
-        const previewAmt   = parse(el('pp_amt').value);
-        const previewMonth = parseInt(el('pp_month').value) || 1;
-        const previewActive = previewAmt > 0;
-
-        // Build combined list: saved prepayments + preview
-        const allPp = [...ppList];
-        if (previewActive) allPp.push({ month: previewMonth, amount: previewAmt });
+        // Modified: saved prepayments + live preview from the form
+        const allPp = buildPpList();
 
         if (allPp.length === 0 && annualPp === 0) {
             set('sum_new_emi',  '—');
+            set('new_emi',      '—');
             set('sum_new_int',  fmt(orig.totalInterest));
             set('sum_saved',    '₹0');
             set('sum_time',     '—');
+            updateSavingsBars(orig, 0, 0);
             if (amortOpen) buildAmortTable(orig, orig);
             return;
         }
 
-        const mod = simulate(P, annRate, orig.totalMonths, orig.emi, allPp, annualPp, reduceTenure);
+        const mod = simulate(P, annRate, orig.totalMonths, orig.emi, allPp, annualPp, annualMode);
 
         // Update summary
         set('sum_orig_emi',  fmt(orig.emi));
@@ -174,20 +171,39 @@
         const saved = orig.totalInterest - mod.totalInterest;
         set('sum_saved', '₹' + fmt(Math.max(0, saved)));
 
-        if (reduceTenure) {
-            const monthsSaved = orig.totalMonths - mod.totalMonths;
-            set('sum_time', fmtMonths(Math.max(0, monthsSaved)));
-            set('sum_new_emi', fmt(orig.emi));
-            el('sum_new_emi_label').textContent = 'EMI (unchanged)';
-            el('sum_new_emi_card').className = 'sc sc-n';
-        } else {
-            set('sum_time', '—');
-            set('sum_new_emi', fmt(mod.finalEmi));
-            el('sum_new_emi_label').textContent = 'New EMI';
-            el('sum_new_emi_card').className = 'sc sc-g';
-        }
+        const monthsSaved = orig.totalMonths - mod.totalMonths;
+        set('sum_time', monthsSaved > 0 ? fmtMonths(monthsSaved) : '—');
+        set('sum_new_emi', fmt(mod.finalEmi));
+        set('new_emi',     fmt(mod.finalEmi));
+        const emiChanged = Math.abs(mod.finalEmi - orig.emi) > 0.5;
+        el('sum_new_emi_label').textContent = emiChanged ? 'New EMI' : 'EMI (unchanged)';
+        el('sum_new_emi_card').className = emiChanged ? 'sc sc-g' : 'sc sc-n';
+
+        updateSavingsBars(orig, Math.max(0, saved), Math.max(0, monthsSaved));
 
         if (amortOpen) buildAmortTable(orig, mod);
+    }
+
+    // Savings bar: purple (left) = interest saved, green (right) = time saved.
+    // Each side fills from the centre as a share of its own original total
+    // (interest saved / original interest, months saved / original months);
+    // labels show absolute values.
+    function updateSavingsBars(orig, intSaved, monthsSaved) {
+        const cur = locale === 'en-IN' ? '₹' : '$';
+        const pct = (part, whole) => whole > 0 ? Math.min(100, Math.max(0, part / whole * 100)) : 0;
+
+        el('int_bar_sav').style.width  = pct(intSaved, orig.totalInterest) + '%';
+        el('time_bar_sav').style.width = pct(monthsSaved, orig.totalMonths) + '%';
+        set('lbl_int_sav',  cur + fmt(intSaved));
+        set('lbl_time_sav', fmtMonths(monthsSaved));
+    }
+
+    // Saved prepayments plus the live preview from the form (not yet saved)
+    function buildPpList() {
+        const list = [...prepayments];
+        const amt = parse(el('pp_amt').value);
+        if (amt > 0) list.push({ month: parseInt(el('pp_month').value) || 1, amount: amt, mode });
+        return list;
     }
 
     // ── Amortisation ───────────────────────────────────────────────────
@@ -202,11 +218,7 @@
             const annualPp = parse(el('annual_pp').value);
             if (!P || !annRate || !tenureYr) return;
             const orig = simulateOrig(P, annRate, tenureYr);
-            const allPp = [...prepayments];
-            const previewAmt   = parse(el('pp_amt').value);
-            const previewMonth = parseInt(el('pp_month').value) || 1;
-            if (previewAmt > 0) allPp.push({ month: previewMonth, amount: previewAmt });
-            const mod = simulate(P, annRate, orig.totalMonths, orig.emi, allPp, annualPp, mode === 'tenure');
+            const mod = simulate(P, annRate, orig.totalMonths, orig.emi, buildPpList(), annualPp, annualMode);
             buildAmortTable(orig, mod);
         }
     }
@@ -215,9 +227,9 @@
 
     function buildAmortTable(orig, mod) {
         const isDark   = document.documentElement.getAttribute('data-theme') !== 'light';
-        const textClr  = isDark ? '#f1f5f9' : '#1e1b4b';
-        const mutedClr = isDark ? '#94a3b8' : '#64748b';
-        const gridClr  = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.07)';
+        const textClr  = isDark ? '#f1f5f9' : '#17132e';
+        const mutedClr = isDark ? '#94a3b8' : '#5f5b78';
+        const gridClr  = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(30,27,75,0.06)';
 
         // Build lookup for mod by year
         const modByYear = {};
@@ -226,15 +238,22 @@
         // Chart data from orig years
         const chartLabels = [], origBal = [], modBal = [], intSavedCum = [];
         let cumSaved = 0;
+        // Principal paid in a year = balance drop over that year (includes prepayments)
+        let prevOrigBal = parse(el('loan_amt').value), prevModBal = prevOrigBal;
 
         let html = '<table class="at"><thead><tr>';
         html += '<th>Year</th><th>Orig Balance</th><th>New Balance</th>';
+        html += '<th>Orig Principal Paid</th><th>New Principal Paid</th>';
         html += '<th>Orig Interest</th><th>New Interest</th><th>Saved</th></tr></thead><tbody>';
 
         orig.yearlyData.forEach(d => {
             const m = modByYear[d.year] || { endBal: 0, annInterest: 0 };
             const saved = d.annInterest - m.annInterest;
             cumSaved += saved;
+            const origPrin = Math.max(0, prevOrigBal - d.endBal);
+            const modPrin  = Math.max(0, prevModBal - m.endBal);
+            prevOrigBal = d.endBal;
+            prevModBal  = m.endBal;
             chartLabels.push('Yr ' + d.year);
             origBal.push(Math.round(d.endBal));
             modBal.push(Math.round(m.endBal));
@@ -243,6 +262,8 @@
                 <td>${d.year}</td>
                 <td>${fmt(d.endBal)}</td>
                 <td>${fmt(m.endBal)}</td>
+                <td>${fmt(origPrin)}</td>
+                <td>${fmt(modPrin)}</td>
                 <td>${fmt(d.annInterest)}</td>
                 <td>${fmt(m.annInterest)}</td>
                 <td class="saved">+${fmt(Math.max(0, saved))}</td>
@@ -320,19 +341,38 @@
             <div class="pp-item">
                 <div class="pp-item-info">
                     <span class="pp-tag">Month ${p.month} (Yr ${Math.ceil(p.month/12)})</span>
-                    <span style="color:var(--text);font-weight:700;">${fmt(p.amount)}</span>
+                    <input class="pp-amt-edit" type="text" inputmode="numeric" data-idx="${i}" value="${fmt(p.amount)}" aria-label="Prepayment amount">
+
+                    <span class="pp-mode pp-mode-${p.mode}">${p.mode === 'emi' ? 'Reduce EMI' : 'Reduce Tenure'}</span>
                 </div>
                 <button class="pp-del" onclick="removePrepayment(${i})">✕</button>
             </div>
         `).join('');
     }
 
+    // Inline edit of a saved prepayment's amount (no re-render, so focus is kept)
+    el('pp-list').addEventListener('input', e => {
+        if (!e.target.classList.contains('pp-amt-edit')) return;
+        const p = prepayments[+e.target.dataset.idx];
+        if (!p) return;
+        p.amount = parse(e.target.value);
+        calculate();
+    });
+    // On blur, drop invalid (0) amounts back to a sane value and normalise display
+    el('pp-list').addEventListener('focusout', e => {
+        if (!e.target.classList.contains('pp-amt-edit')) return;
+        const p = prepayments[+e.target.dataset.idx];
+        if (!p) return;
+        if (p.amount <= 0) { p.amount = 1; calculate(); }
+        e.target.value = fmt(p.amount);
+    });
+
     function addPrepayment() {
         if (prepayments.length >= 5) return;
         const amt   = parse(el('pp_amt').value);
         const month = parseInt(el('pp_month').value) || 1;
         if (amt <= 0) return;
-        prepayments.push({ month, amount: amt });
+        prepayments.push({ month, amount: amt, mode });
         prepayments.sort((a, b) => a.month - b.month);
         renderPpList();
         calculate();
@@ -434,18 +474,30 @@
     }
     window.setMode = setMode;
 
+    function setAnnualMode(m) {
+        annualMode = m;
+        el('btn_ann_tenure').classList.toggle('on', m === 'tenure');
+        el('btn_ann_emi').classList.toggle('on', m === 'emi');
+        calculate();
+    }
+    window.setAnnualMode = setAnnualMode;
+
     // ── Locale toggle ──────────────────────────────────────────────────
     function setLocale(l) {
         locale = l;
         const btn = el('locale-toggle');
         if (btn) btn.textContent = l === 'en-IN' ? '₹' : '$';
         setCookie('fp_locale', l, 365);
+        document.querySelectorAll('[data-in][data-us]').forEach(n => {
+            n.textContent = l === 'en-IN' ? n.dataset.in : n.dataset.us;
+        });
         el('loan_amt').value  = fmt(parse(el('loan_amt').value));
         el('pp_amt').value    = fmt(parse(el('pp_amt').value));
         el('annual_pp').value = fmt(parse(el('annual_pp').value));
+        document.querySelectorAll('.pp-amt-edit').forEach(inp => { inp.value = fmt(parse(inp.value)); });
         calculate();
     }
-    window.setLocale    = setLocale;
+    window.setLocale   = setLocale;
     window.toggleLocale = () => setLocale(locale === 'en-IN' ? 'en-US' : 'en-IN');
 
     // ── Theme ──────────────────────────────────────────────────────────
@@ -465,11 +517,7 @@
             const tenureYr = parseInt(el('tenure').value) || 0;
             if (P && annRate && tenureYr) {
                 const orig = simulateOrig(P, annRate, tenureYr);
-                const allPp = [...prepayments];
-                const previewAmt   = parse(el('pp_amt').value);
-                const previewMonth = parseInt(el('pp_month').value) || 1;
-                if (previewAmt > 0) allPp.push({ month: previewMonth, amount: previewAmt });
-                const mod = simulate(P, annRate, orig.totalMonths, orig.emi, allPp, parse(el('annual_pp').value), mode === 'tenure');
+                const mod = simulate(P, annRate, orig.totalMonths, orig.emi, buildPpList(), parse(el('annual_pp').value), annualMode);
                 buildAmortTable(orig, mod);
             }
         }

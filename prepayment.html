@@ -45,7 +45,7 @@
           "name": "What is the benefit of prepaying a home loan?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Prepaying reduces your outstanding principal, which lowers the total interest you pay over the loan tenure. Even a single lump-sum prepayment early in the loan can save lakhs in interest."
+            "text": "Prepaying reduces your outstanding principal, which lowers the total interest you pay over the loan tenure. Even a single lump-sum prepayment early in the loan can save a significant amount in interest."
           }
         },
         {
@@ -130,7 +130,7 @@
 <!-- HERO -->
 <section class="hero">
     <div class="badge"><i class="fa-solid fa-piggy-bank"></i> Prepayment Calculator</div>
-    <h1>Save Lakhs by <span class="grad">Prepaying</span> Your Home Loan</h1>
+    <h1>Save <span data-in="Lakhs" data-us="Thousands">Lakhs</span> by <span class="grad">Prepaying</span> Your Home Loan</h1>
     <p class="hero-sub">See exactly how much interest and time you save with one-time or recurring prepayments.</p>
     <a href="#calcs"><button class="cta-btn">Calculate Savings &nbsp;<i class="fa-solid fa-arrow-down"></i></button></a>
 </section>
@@ -183,6 +183,10 @@
                 <span class="lbl">Total Interest (original)</span>
                 <div class="r-neg" id="orig_interest">—</div>
             </div>
+            <div class="row">
+                <span class="lbl-b" id="new_emi_label">New EMI</span>
+                <div class="r-pos" id="new_emi">—</div>
+            </div>
         </div>
 
         <!-- ── PREPAYMENT CARD ── -->
@@ -192,7 +196,21 @@
                 <span class="tag tag-green">Extra Payment</span>
             </div>
 
-            <!-- Mode toggle -->
+            <!-- Savings vs original: purple = interest saved (left), green = time saved (right).
+                 Each side fills from the centre as a share of its own original total. -->
+            <div class="hbar-wrap">
+                <div class="hbar hbar-split">
+                    <div class="hbar-half hbar-half-l"><div id="int_bar_sav" class="hbar-fill" style="width:0%;background:linear-gradient(to left,#6d28d9,#7c3aed);"></div></div>
+                    <div class="hbar-half hbar-half-r"><div id="time_bar_sav" class="hbar-fill" style="width:0%;background:linear-gradient(to right,#065f46,#10b981);"></div></div>
+                </div>
+                <div class="hbar-legend">
+                    <span><span class="hdot" style="background:#7c3aed;"></span>Interest Saved<span class="hval" id="lbl_int_sav">—</span></span>
+                    <span><span class="hdot" style="background:#10b981;"></span>Time Saved<span class="hval" id="lbl_time_sav">—</span></span>
+                </div>
+            </div>
+
+            <!-- Mode toggle (applies to the one-time prepayment being added) -->
+            <div style="font-size:0.72rem;color:var(--muted);text-align:center;margin-bottom:6px;">This prepayment will…</div>
             <div style="display:flex;justify-content:center;margin-bottom:18px;">
                 <div class="tg">
                     <button class="tb on" id="btn_tenure" onclick="setMode('tenure')">Reduce Tenure</button>
@@ -218,13 +236,6 @@
             <input type="range" id="slider_pp_month" min="1" max="240" step="1" value="12">
             <div class="prepay-month-lbl" id="pp_month_lbl">After Month 12 (Year 1)</div>
 
-            <!-- Annual recurring prepayment -->
-            <div class="row" style="margin-top:18px;">
-                <label class="lbl" for="annual_pp">Annual Prepayment</label>
-                <input type="text" id="annual_pp" class="ni ni-lg" value="0" autocomplete="off">
-            </div>
-            <div style="font-size:0.72rem;color:var(--muted);text-align:right;margin-top:4px;">paid every year from prepayment month onwards</div>
-
             <div class="hr"></div>
 
             <!-- Saved prepayments list -->
@@ -233,6 +244,21 @@
                 <i class="fa-solid fa-plus"></i> Save this Prepayment
             </button>
             <div class="pp-list" id="pp-list"></div>
+
+            <div class="hr"></div>
+
+            <!-- Annual recurring prepayment -->
+            <div class="row">
+                <label class="lbl" for="annual_pp">Annual Prepayment</label>
+                <input type="text" id="annual_pp" class="ni ni-lg" value="0" autocomplete="off">
+            </div>
+            <div style="font-size:0.72rem;color:var(--muted);text-align:right;margin-top:4px;">paid every year from prepayment month onwards</div>
+            <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+                <div class="tg">
+                    <button class="tb on" id="btn_ann_tenure" onclick="setAnnualMode('tenure')">Reduce Tenure</button>
+                    <button class="tb" id="btn_ann_emi" onclick="setAnnualMode('emi')">Reduce EMI</button>
+                </div>
+            </div>
         </div>
 
     </div>
@@ -278,7 +304,7 @@
         <i class="fa-solid fa-chevron-down" id="amort-icon" style="margin-left:auto;color:var(--purple-soft);transition:transform 0.3s;"></i>
     </button>
     <div class="amort-wrap" id="amort-wrapper" style="display:none;">
-        <div style="padding:20px 24px 16px;border-bottom:1px solid rgba(255,255,255,0.06);">
+        <div class="amort-chart-box">
             <canvas id="amort_chart"></canvas>
         </div>
         <div id="div_amortisation"></div>
@@ -295,7 +321,7 @@
             <i class="fa-solid fa-chevron-down faq-icon"></i>
         </button>
         <div class="faq-a">
-            Prepaying reduces your outstanding principal, which lowers the total interest you pay over the loan tenure. Even a single lump-sum prepayment early in the loan can save lakhs in interest.
+            Prepaying reduces your outstanding principal, which lowers the total interest you pay over the loan tenure. Even a single lump-sum prepayment early in the loan can save <span data-in="lakhs" data-us="thousands">lakhs</span> in interest.
         </div>
     </div>
 
