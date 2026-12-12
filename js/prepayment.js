@@ -1,6 +1,22 @@
 (function () {
     'use strict';
 
+    // ── Per-locale slider ranges and defaults ──────────────────────────
+    const PROFILES = {
+        'en-IN': {
+            loan: { min: 500000, max: 10000000, step: 100000, def: 5000000 },
+            pp:   { max: 2000000, step: 50000, def: 500000 },
+            rate: { def: 8.5, sliderMin: 1, sliderMax: 15, sliderStep: 0.1 },
+            tenure: 20
+        },
+        'en-US': {
+            loan: { min: 50000, max: 1000000, step: 10000, def: 350000 },
+            pp:   { max: 100000, step: 1000, def: 10000 },
+            rate: { def: 6.75, sliderMin: 2, sliderMax: 12, sliderStep: 0.05 },
+            tenure: 30
+        }
+    };
+
     // ── State ──────────────────────────────────────────────────────────
     let locale    = 'en-IN';
     let mode      = 'tenure'; // mode for the next one-time prepayment: 'tenure' | 'emi'
@@ -432,6 +448,7 @@
     });
     el('slider_loan_amt').addEventListener('change', () => {
         const s = el('slider_loan_amt');
+        const base = PROFILES[locale].loan;
         const max = +s.getAttribute('max');
         const min = +s.getAttribute('min');
         const step = +s.getAttribute('step');
@@ -439,10 +456,17 @@
             s.setAttribute('max', max * 2);
             s.setAttribute('min', max);
             s.setAttribute('step', step * 2);
-        } else if (+s.value <= min && min > 500000) {
-            s.setAttribute('max', min);
-            s.setAttribute('min', Math.max(500000, Math.floor(min / 2)));
-            s.setAttribute('step', Math.max(50000, Math.floor(step / 2)));
+        } else if (+s.value <= min && min > base.min) {
+            if (min <= base.max) {
+                // back to the base range
+                s.setAttribute('max', base.max);
+                s.setAttribute('min', base.min);
+                s.setAttribute('step', base.step);
+            } else {
+                s.setAttribute('max', min);
+                s.setAttribute('min', Math.floor(min / 2));
+                s.setAttribute('step', Math.max(base.step, Math.floor(step / 2)));
+            }
         }
     });
 
@@ -483,8 +507,45 @@
     window.setAnnualMode = setAnnualMode;
 
     // ── Locale toggle ──────────────────────────────────────────────────
+    function applyProfile(l) {
+        const p = PROFILES[l];
+        const s = el('slider_loan_amt');
+        s.setAttribute('min', p.loan.min);
+        s.setAttribute('max', p.loan.max);
+        s.setAttribute('step', p.loan.step);
+        s.value = p.loan.def;
+        el('loan_amt').value = fmt(p.loan.def);
+
+        const ps = el('slider_pp_amt');
+        ps.setAttribute('max', p.pp.max);
+        ps.setAttribute('step', p.pp.step);
+        ps.value = p.pp.def;
+        el('pp_amt').value = fmt(p.pp.def);
+        el('annual_pp').value = '0';
+
+        const rs = el('slider_emi_rate');
+        rs.setAttribute('min', p.rate.sliderMin);
+        rs.setAttribute('max', p.rate.sliderMax);
+        rs.setAttribute('step', p.rate.sliderStep);
+        rs.value = p.rate.def;
+        el('emi_rate').value = p.rate.def;
+
+        el('tenure').value = p.tenure;
+        el('slider_tenure').value = p.tenure;
+        el('pp_month').value = 12;
+        el('slider_pp_month').value = 12;
+        updateMonthLabel();
+
+        // saved prepayments are raw amounts in the old currency — drop them
+        prepayments = [];
+        renderPpList();
+    }
+
     function setLocale(l) {
+        if (!PROFILES[l]) l = 'en-IN';
+        const changed = l !== locale;
         locale = l;
+        if (changed) applyProfile(l);
         const btn = el('locale-toggle');
         if (btn) btn.textContent = l === 'en-IN' ? '₹' : '$';
         setCookie('fp_locale', l, 365);
