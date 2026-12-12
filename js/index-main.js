@@ -196,9 +196,9 @@
             return cur + v;
         };
         const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
-        const textClr  = isDark ? '#f1f5f9' : '#1e1b4b';
-        const mutedClr = isDark ? '#94a3b8' : '#64748b';
-        const gridClr  = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.07)';
+        const textClr  = isDark ? '#f1f5f9' : '#17132e';
+        const mutedClr = isDark ? '#94a3b8' : '#5f5b78';
+        const gridClr  = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(30,27,75,0.06)';
 
         if (chartAmort) { chartAmort.destroy(); chartAmort = null; }
         chartAmort = new Chart(el('amort_chart'), {
