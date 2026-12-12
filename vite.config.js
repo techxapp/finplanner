@@ -11,6 +11,7 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, 'index.html'),
         prepayment: resolve(__dirname, 'prepayment.html'),
+        privacy: resolve(__dirname, "privacy.html"),
       }
     }
   }
